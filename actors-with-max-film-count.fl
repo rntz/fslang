@@ -1,0 +1,7 @@
+(def max-film-count natz
+  (maximum actor symbol (film-count actor)))
+
+(def actors-with-max-film-count (=> symbol bool)
+  (lambda (actor)
+    (and (exists film symbol (stars film actor))
+         (= (film-count actor) max-film-count))))
