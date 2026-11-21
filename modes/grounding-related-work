@@ -1,0 +1,39 @@
+# DEPENDENCY ANALYSIS
+
+Two Classes of Boolean Functions for dependency analysis
+Armstrong, Marriott, Schachte, Søndergaarde
+https://people.eng.unimelb.edu.au/schachte/papers/scp98.pdf
+(previous work: "Boolean functions for dependency analysis", SAS 94)
+
+The Alice book, chapter 8, on functional dependencies
+
+Implementing Groundness Analysis with Definite Boolean Functions
+Jacob M Howe, Andy King
+ESOP 2000
+https://link.springer.com/chapter/10.1007/3-540-46425-5_13
+file:///Users/marntzenius/Downloads/3-540-46425-5.pdf
+
+# SEE ALSO
+
+strictness-finiteness-effects-notes.md on claude.ai project fslang
+
+# OTHER
+
+Combining effects & coeffects via grading
+(for interaction of relevance-coeffect & grounding-effect)
+https://dl.acm.org/doi/pdf/10.1145/2951913.2951939
+
+Constraint-based mode analysis of Mercury
+PPDP 2002
+https://dl.acm.org/doi/10.1145/571157.571169
+
+Safety of recursive Horn clauses with infinite relations
+Ramakrishnan, Bancilhon, Silberschatz
+https://dl.acm.org/doi/10.1145/28659.28694
+
+Implementing Logic Programs as a Database System
+Kifer, Lozinskii
+https://dl.acm.org/doi/10.5555/645472.653390
+
+
+
