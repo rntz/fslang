@@ -16,6 +16,7 @@
 %\usepackage{anyfontsize} % silence font size not available warnings by autoscaling fonts
 \usepackage{amssymb}            % \multimap, \mathbb
 \usepackage{amsmath}
+\usepackage{amsthm}
 %\usepackage{latexsym}
 \usepackage{stmaryrd}           % \shortrightarrow
 \usepackage{mathtools}          % \dblcolon, \Coloneqq, \intertext
@@ -30,6 +31,7 @@
 %\usepackage{graphicx}           % \rotatebox
 \usepackage{placeins}           %\FloatBarrier
 \usepackage{url, hyperref}
+\usepackage{enumitem}
 
 \usepackage[nameinlink,noabbrev]{cleveref}
 \newcommand\crefrangeconjunction{--} % use en-dashes for ranges.
@@ -40,6 +42,28 @@
   basicstyle=\ttfamily,
   commentstyle=\color{Green},
 }
+
+%\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+
+%% ---------- \negphantom command ----------
+%% https://tex.stackexchange.com/questions/316426/negative-phantom-inside-equations
+\makeatletter
+\newlength{\negph@wd}
+\DeclareRobustCommand{\negphantom}[1]{%
+  \ifmmode
+    \mathpalette\negph@math{#1}%
+  \else
+    \negph@do{#1}%
+  \fi
+}
+\newcommand{\negph@math}[2]{\negph@do{$\m@th#1#2$}}
+\newcommand{\negph@do}[1]{%
+  \settowidth{\negph@wd}{#1}%
+  \hspace*{-\negph@wd}%
+}\makeatother
 
 
 %% ===== Code environment =====
@@ -137,7 +161,7 @@
 %\renewcommand\fto{\underset{\textsf{fin}}{\to}}           % finite map
 %\newcommand\fto{\rightarrow}    % "finitely supported \to"
 \newcommand\x\times
-\newcommand\with{\mathbin{\&}}
+\newcommand\with{\texorpdfstring{\ensuremath{\mathbin{\&}}}{\&}}
 \newcommand\ox\otimes
 \newcommand\typename\textit
 \newcommand\bool{\typename{bool}}
@@ -216,6 +240,7 @@
 
 \newcommand\nat{\mathbb{N}}
 \newcommand\natz{\ensuremath{\nat_0}}
+\newcommand\Z{\mathbb{Z}}
 
 %% mode commands
 \newcommand\mstrict[1]{\ensuremath{{!{#1}}}}
@@ -223,7 +248,7 @@
 \newcommand\mnone\bot
 \newcommand\mand\wedge
 \newcommand\bigmand\bigwedge
-\newcommand\mplus\vee
+\newcommand\mplus{\texorpdfstring{\ensuremath{\vee}}{∨}}
 \newcommand\bigmplus\bigvee
 \newcommand\mto\to              %\to? \shortrightarrow?
 \newcommand\mex[1]{\ex{#1}}
@@ -269,7 +294,7 @@
 %% \usepackage[scaled=0.965, scaled=0.98, proportional,semibold]{sourcesanspro}
 %% \usepackage[scaled=1.021,var0,varl,]{inconsolata}
 \linespread{1.0333}
-\usepackage[scaled=0.97, osf]{XCharter}
+\usepackage[scaled=0.97]{XCharter}
 \usepackage[xcharter, alty, scaled=1.0556, % scaling makes \Rightarrow too bold :(
   %scaled=1.0424,
 ]{newtxmath}
@@ -314,12 +339,12 @@
   \text{modes} & m,n &\bnfeq&
   x
   \bnfor \mstrict x
-  \bnfor X \mto m
-  \bnfor \mex X m
+  \bnfor x \mto m
+  \bnfor \mex x m
   \bnfor m \mand n \bnfor m \mplus n
   \bnfor \many \bnfor \mnone
   \\
-  \text{grounding modes} & g,h &&
+  \text{grounding modes} & g &&
   \text{are modes $m$ without any strictness atoms $\mstrict x$}
   \\
   \text{strictness modes} & s &&
@@ -355,17 +380,15 @@
   \text{pointed terms} & t,u &\bnfeq&
   \nil
   \bnfor x \bnfor \fn{x} t \bnfor t\<u
-  \bnfor t\<x \bnfor t\<e
-  \bnfor \withpair{t, u} \bnfor \pi_i \<t
-  \\
-  &&& (t,u) \bnfor \letpair x y t u
-  \bnfor \tjust e \bnfor \letjust x t u
-  \\
-  &&& \fn X t \bnfor \multiapp t {e_1 \dots e_n}
+  %\\&&&
+  \bnfor \fn X t \bnfor \multiapp t {e_1, \dots, e_n}
+  \\&&& (t,u) \bnfor \letpair x y t u
+  %\\&&&
+  \bnfor \withpair{t, u} \bnfor \letwith x y t u
+  \\&&& \tjust e \bnfor \letjust x t u
 \end{array}
 \]
 
-\noindent%\vspace{2ex}
 \begin{tabular}{llp{86mm}}%{rp{25mm}p{110mm}}
   \it Syntax & \it Name & \it Interpretation\\
   $A,B$ & Types & Sets\\
@@ -379,18 +402,19 @@
   Functions $f : A \to P$ such that $\support{f} \defeq \{ x : f(x) \ne \nil \}$ is finite.
 \end{tabular}
 
-\noindent%\vspace{2ex}
+\vspace{\baselineskip}
+
 \begin{tabular}{lp{12cm}}
   \em Mode & \em Interpretation \\
   $x$ & Finitely many values of $x$ satisfy the relation.
   \\
   $\mstrict x$ & The relation implies $x \ne \nil$.
   \\
-  $X \mto m$ &
-  The mode $m$ holds once the variables in $X$ are fixed.
+  $x \mto m$ &
+  The mode $m$ holds once the variable $x$ is fixed.
   \\
-  $\mex X m$ &
-  A relation satisfying $m$ with the variables in $X$ hidden.
+  $\mex x m$ &
+  A relation satisfying $m$ with the variable $x$ hidden.
   \\
   $m \mand n$ & Both $m, n$ hold; intersection of relations satisfying $m,n$ respectively.\\
   $m \mplus n$ &
@@ -400,22 +424,18 @@
   $\mnone$ & Identity of ${\mplus}$. A relation satisfying all possible constraints.
 \end{tabular}
 
-\noindent%\vspace{2ex}
+\vspace{\baselineskip}
+
 \begin{tabular}{lp{108mm}}
   \em Judgment & \em Interpretation\\
-  %% $\cJ \G e A$ & wub
-  %% \\
-  %% \\
-  $\Je \G t P m$ & Term $t$ has type $P$ using variables in $\G$ and has mode $m$, that is, $\support t \models m$.
+  $\cJ \G e A$ & \xxx
   \\
-  $\Jold t P X m \G$ & Term $t$ has type $P$ using variables in $\G$.
-  It preserves $\nil$ with respect to variables in $X$
-  (for $x \in X$ if $x = \nil$ then $t = \nil$).
-  It has mode $m$.
+  $\Je \G t P m$ & Term $t$ has type $P$ using variables in $\G$ and has mode $m$, that is, $\support t \models m$.
   \\
   $\Jmode \G m$ &
   The mode $m$ refers only to variables in $\G$.
 \end{tabular}
+
 
 
 \section{Modes}
@@ -435,96 +455,178 @@ Within the lattice of ideals of relations, $I_1 \vee I_2 = \{R_1 \cup R_2 : R_i 
 }
 
 Therefore we combine strictness and grounding into one unified syntax for `modes' $m$, which denote ideals of relations:
-
+%
 \begin{center}
   \begin{tabular}{lp{125mm}}
     \em Mode & \em Gloss\\
     $x$ & There are finitely many $x$ values.
-    A term can always be given a mode that asserts finite support only for set variables $\hyp x A$, not pointed variables $\phyp x P$, although the latter may appear on the left hand side of dependencies $X \mto m$.
+    %% A term can always be given a mode that asserts finite support only for set variables $\hyp x A$, not pointed variables $\phyp x P$, although the latter may appear on the left hand side of dependencies $X \mto m$.
     \\
     $\mstrict x$ & The relation implies $x \ne \nil$; the term is strict/nil-preserving in $x$.
     Only used for pointed variables $\phyp x P$.
     \\
-    $X \mto m$ & The mode $m$ holds once the variables in $X$ are fixed.
-    For instance, $x \mto y$ means there are finitely many $y$ values for each $x$ value.
-    This has no effect on strictness modes; $x \mto \mstrict y$ means ``for any $x$ value, $y \ne \nil$'', which is the same as saying $y \ne \nil$ globally.
+    $\many$ & Any relation. Identity of ${\mand}$.
     \\
-    $\mex X m$ &
-    Existential projection: a relation satisfying $m$ with the variables in $X$ hidden.
+    $\mnone$ &
+    The empty relation; identity of ${\mplus}$.
+    %% One may interpret this either as the empty relation, or as any relation which is finite and strict with respect to everything.
+    %% These interpretations differ semantically, but the difference does not affect our analysis.
     \\
     $m \mand n$ &
-    Both $m, n$ hold.
-    Intersection of relations; union of their dependencies, strict in anything either is strict in.
+    Both $m$ and $n$ hold; intersection of relations.
+    %; union of their dependencies, strict in anything either is strict in.
     \\
     $m \mplus n$ &
-    Join of ideals; union of relations.
-    For finiteness, this can be soundly approximated as the intersection of the closure of their dependencies.
-    Strict in anything both are strict in, thus soundly approximated by intersection of the variables each is strict in.
-    \todo{However, this is imprecise; being more precise here would allow pattern-matching on $\with$-tuples $\withpair{t,u}$.}
+    Union of relations.
+    \TODO{explain the asymmetry with $m \mand n$ below.}
+    %% For finiteness, this can be soundly approximated as the intersection of the closure of their dependencies.
+    %% Strict in anything both are strict in, thus soundly approximated by intersection of the variables each is strict in.
+    %% \todo{However, this is imprecise; being more precise here would allow pattern-matching on $\with$-tuples $\withpair{t,u}$.}
     \\
-    $\many$ & Unknown; any relation. Identity of ${\mand}$.\\
-    $\mnone$ &
-    Identity of ${\mplus}$.
-    One may interpret this either as the empty relation, or as any relation which is finite and strict with respect to everything.
-    These interpretations differ semantically, but the difference does not affect our analysis.
+    $\mex x m$ &
+    Existential projection: a relation satisfying $m$ with the variable $x$ hidden.
+    \\
+    $x \mto m$ & The mode $m$ holds once the value of $x$ is fixed.
+    For instance, $x \mto y$ means there are finitely many $y$ values for each $x$ value.
+    This has no effect on strictness modes; $x \mto \mstrict y$ means ``for any $x$ value, $y \ne \nil$'', which is the same as saying $y \ne \nil$ globally.
   \end{tabular}
 \end{center}
 
+\begin{figure*}
+  \begin{align*}
+    R \models x &\iff \pi_x R ~\text{is finite}
+    \qquad\textit{\small($\pi_xR$ is relational projection, not tuple projection)}
+    \\
+    R \models \mstrict x &\iff \nil \notin \pi_x R
+    %% \\&\iff R \subseteq \{x \ne \nil\}
+    \\
+    R \models \many &\iff \top
+    \\
+    R \models \mnone &\iff R = \emptyset
+    %\quad\text{\emph{or instead:}\quad% $R$ is finite and strict in every variable\footnotemark{}}
+    \\
+    R \models m \mand n
+    &\iff
+    (R \models m) \wedge (R \models n)
+    \\
+    &\iff
+    \ex{S_1 S_2} R = S_1 \cap S_2 \wedge (S_1 \models m) \wedge (S_2 \models n)
+    %% \ex{S_1 \models m, S_2 \models n} R = S_1 \cap S_2
+    \\
+    R \models m \mplus n
+    &\iff
+    \ex{S_1 S_2} R = S_1 \cup S_2 \wedge (S_1 \models m) \wedge (S_2 \models n)
+    \\
+    R \models_Y \mex x m
+    &\iff
+    \ex S R = \pi_Y S \wedge S \models_{x,Y} m
+    \\
+    R \models x \mto m
+    &\iff
+    %% \fa {x'} R \cap \{x = x'\} \models m
+    \fa {x'} \{\rho \in R : \rho_x = x'\} \models m
+    %% \fa {x'} \sigma_{x=x'}R \models m
+    \\
+    &\iff
+    \fa{S \subseteq R} |\pi_x S| \le 1 \implies S \models m
+  \end{align*}
+%%   \small
+%%   \em
+%%   Note:
+%%   While $(R \models m) \vee (R \models n) \implies R \models m \mplus n$, the converse does not hold;
+%% %Note that it is not the case that $R \models m \mplus n \implies (R \models m) \vee (R \models n)$;
+%%   this is a genuine asymmetry between $m \mand n$ and $m \mplus n$.
+  \caption{Semantics of modes}
+  \label{fig:modes}
+\end{figure*}
+
 \noindent
-Over a set of variables $V$, the mode $m$ denotes the ideal $\{R : R \models_V m\}$ of relations over those variables that satisfy the mode, defined (omitting the $V$ subscript where it is irrelevant):
-\pagebreak[1]
-%
+We write $R \models_V m$ to denote that the relation $R$ over the variables $V$ satisfies the mode $m$, defined in \cref{fig:modes}.
+We omit the $V$ subscript where it is irrelevant.
+
+\begin{theorem}
+  $\{R : R \models_V m\}$ is an ideal for every mode $m$.
+  That is to say, $\emptyset \models m$; if $R \models m$ and $S \models m$ then $R \cup S \models m$; and if $R \subseteq S$ and $S \models m$ then $R \models m$.
+  %% That is:
+  %% \begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
+  %% \item $\emptyset \models m$.
+  %% \item If $R \models m$ and $S \models m$ then $R \cup S \models m$.
+  %% \item If $R \subseteq S$ and $S \models m$ then $R \models m$.
+  %% \end{enumerate}
+\end{theorem}
+\begin{proof}
+  Induct on $m$.
+\end{proof}
+
+%% \noindent
+%% We also write $t \models m$ if $\support t \models m$.
+%% For instance, $t \models x$ means $t$ is finitely supported in $x$ and $t \models \mstrict x$ means it is strict in $x$.
+
+\noindent
+%% Anywhere a variable $x$ could appear in a mode, we may also put a finite set of variables $X = x_1, \dots, x_k$:
+It is useful to extend mode syntax to allow finite sets of variables $X = x_1, \dots, x_k$ anywhere we could put a variable $x$:
 \begin{align*}
-  R \models x &\iff \pi_x R ~\text{is finite}
-  \qquad\textit{\small($\pi_xR$ is relational projection, not tuple projection)}
-  \\
-  R \models \mstrict x &\iff \nil \notin \pi_x R
-  \\&\iff R \subseteq \{x \ne \nil\}\\
-  R \models X \mto m
-  &\iff
-  \fa{S \subseteq R} |\pi_X S| \le 1 \implies S \models m
-  \\
-  R \models_V \mex X m
-  &\iff
-  \ex {S \models_{V \uplus X} m} R = \pi_{V} S
-  \\
-  R \models m \mand n
-  &\iff
-  (R \models m) \wedge (R \models n)
-  \\
-  &\iff
-  \ex{S_1 S_2} R = S_1 \cap S_2 \wedge (S_1 \models m) \wedge (S_2 \models n)
-  %% \ex{S_1 \models m, S_2 \models n} R = S_1 \cap S_2
-  \\
-  R \models m \mplus n
-  &\iff
-  \ex{S_1 S_2} R = S_1 \cup S_2 \wedge (S_1 \models m) \wedge (S_2 \models n)
-  %% \ex{S_1 \models m, S_2 \models n} R = S_1 \cup S_2
-  \qquad\textit{see note\footnotemark{}}
-  \\
-  R \models \many &\iff \top\\
-  R \models \mnone &\iff R = \emptyset
-  \quad\text{\emph{or instead:}\quad%
-  $R$ is finite and strict in every variable\footnotemark{}}
+  X &\defeq \bigmand_{x \in X} x
+  &
+  \mstrict X &\defeq \bigmand_{x \in X} \mstrict x
+  &
+  %% \mex {x_1 \dots x_k} m &\defeq \exists {x_1} \dots \mex {x_k} m
+  \mex X m &\defeq \exists {x_1} \dots \mex {x_k} m
+  &
+  %% x_1 \dots x_k \mto m &\defeq x_1 \mto \dots \mto x_k \mto m
+  X \mto m &\defeq x_1 \mto \dots \mto x_k \mto m
 \end{align*}
 %
-We also write $t \models m$ if $\support t \models m$.
-For instance, $t \models x$ means $t$ is finitely supported in $x$ and $t \models \mstrict x$ means it is strict in $x$.
+We will also need to distinguish a few sub-classes of modes.
+We use $s$ for `strictness modes', modes free of finiteness atoms $x$, and $g$ for `grounding modes', modes free of strictness atoms $\mstrict x$.
+We use $H$ for `Horn modes', conjunctions of dependencies $\bigmand_i X_i \mto y_i$ or equivalently $\bigmand_i X_i \mto Y_i$, by analogy with Horn clauses.
+
+%% \footnotetext{
+%%   While $(R \models m) \vee (R \models n) \implies R \models m \mplus n$, the converse does not hold;
+%% %Note that it is not the case that $R \models m \mplus n \implies (R \models m) \vee (R \models n)$;
+%%   this is a genuine asymmetry between $m \mand n$ and $m \mplus n$.
+%% }
+
+
+There is an important asymmetry between $R \models m \mand n$ and $R \models m \mplus n$:
 %
-\addtocounter{footnote}{-1}\footnotetext{
-  While $(R \models m) \vee (R \models n) \implies R \models m \mplus n$, the converse does not hold;
-%Note that it is not the case that $R \models m \mplus n \implies (R \models m) \vee (R \models n)$;
-  this is a genuine asymmetry between $m \mand n$ and $m \mplus n$.
-}
+\newlength\boxwidth
+\settowidth\boxwidth{and}
 %
-\stepcounter{footnote}\footnotetext{\TODO{
-    Explain why it won't matter for our purposes which semantics we choose.
-    Is this `don't care' property really true for every theorem we want to show, though?
-}}
+\begin{align*}
+R \models m \mand n &\iff R \models m ~\text{and}~ R \models n
+\\
+R \models m \mplus n
+&\impliedby\negphantom{\impliedby}\phantom{\iff}
+R \models m ~\makebox[\boxwidth][c]{or}~ R \models n
+\qquad\textsc{but not vice-versa!}
+\end{align*}
+%
+This is because $\mand/\mplus$ abstract intersection and union of relations:
+\begin{align*}
+  \{R : R \models m_1 \mand m_2\} &= \{S_1 \cap S_2 : S_i \models m_i\}
+  \\
+  \{R : R \models m_1 \mplus m_2\} &= \{S_1 \cup S_2 : S_i \models m_i\}
+\end{align*}
+%
+Because $R \models m$ is downward closed, if $S_i \models m_i$ and $R = S_1 \cap S_2$ then $R \models m_i$.
+Thus `splitting' $R$ into $S_1 \cap S_2$ with $S_i \models m_i$ is no different than saying $R \models m_i$ for each $i$.
+This is not so for $S_1 \cup S_2$.
+
+Observe also that the mode $R \models x \mto m$ is equivalent to a `Heyting implication'~\todo{CITE!}:
+for all $S \subseteq R$, if $S \models x$ then $S \models m$.
+This directly implies the standard definition, and is implied by it using closure under finite union.
+We could extend the mode system to include general Heyting implication $m \mto n$:
+\[
+R \models m \mto n \iff \fa{S \subseteq R} S \models m \implies S \models n
+\]
+but we choose not to as we have no practical use for it and it would complicate mode entailment.
+
+\subsection{Mode entailment}
 
 We denote entailment of modes by $m \models n$, meaning $\fa{R} R \models m \implies R \models n$.
 We write $m \equiv n$ if $m \models n$ and $n \models m$.
-While entailment is decidable over our language of modes,\footnotemark{} it can be simpler and more efficient to approximate than to decide fully.
+While entailment is decidable over our language of modes \TODO{weaken this claim; this is undecided with $\exists$ on RHS},\footnotemark{} it can be simpler and more efficient to approximate than to decide fully.
 \footnotetext{
   Strictly speaking, because our modes include joins $m \mplus n$, mode entailment $m \models n$ depends upon the cardinality of the set of values our relations range over.
   For example, a relation $R(x,y)$ over a countable set can be partitioned into
@@ -544,60 +646,99 @@ $m \mentails n$ implies $m \models n$ but not vice versa.
 Weaker approximations of mode entailment correspond to restricted sublanguages which may be easier or more efficient to type-check or evaluate;
 we discuss some examples in \cref{sec:approximation}.
 
-\paragraph{Mode abbreviations}
-Let $s$ stand for `strictness modes', modes free of finiteness atoms $x$, and $g$ stand for `grounding modes', modes free of strictness atoms $\mstrict x$.
-We often silently extend mode syntax from single variables $x$ to sets of variables $X$, letting $X \defeq \bigmand_{x \in X} x$ and $\mstrict{X} \defeq \bigmand_{x \in X} \mstrict x$. We let $H$ stand for `Horn modes', conjunctions of dependencies $\bigmand_i X_i \mto y_i$ (or equivalently $\bigmand_i X_i \mto Y_i$), by analogy with Horn clauses.
+\paragraph{Cardinality sensitivity and $\mex x m$}
 
-\paragraph{Normal forms}
-Strictness modes can be put into an analog of disjunctive normal form, $\bigmplus_i \mstrict{X_i}$, 
-produced by eliminating conditionals and existentials and distributing $m \mand (n_1 \mplus n_2) \equiv (m \mand n_1) \mplus (m \mand n_2)$.
-A conditional $X \mto s$ is equivalent to simply $s$, as already noted.
-Existentials can be pushed in over joins and meets and eliminated at atoms:
-$\ex X \mstrict{x}$ is $\many$ if $x \in X$, and $\mstrict x$ otherwise.
+\TODO{}\unskip
+  Explain the cardinality issue with entailment and why we want necessary entailment instead.
+
+  Also, because $\mex x m$ involves quantification, cardinality \emph{also} comes up there!
+  For instance, $\mex {x \in A} \many \equiv \mnone \nequiv \many$ if $A = \emptyset$.
+  (Similarly, $\mex {x \in P} \mstrict x \equiv \mnone$ if the only element of $P$ is \nil.)
+  This is undesirable because it requires knowing the sizes of types to decide entailment, and knowing whether a type is uninhabited is both annoying to implement, produces anti-modular and unexpected behavior, and becomes undecidable if your type system becomes sufficiently expressive.
+
+\todo{OLD WRITING: The definition of $R \models \mex x m$ appears to quantify existentially over all sets.
+In $R \models n_1 \mplus n_2$, the sets $S_1,S_2$ are subsets of $R$.
+In $R \models \mex x m$, we have $R = \pi_Y S$ for some $S \models m$.
+Because $S \models m$ is closed under taking subsets, we get an equivalent definition if we require $|S| = |R|$, i.e.\ restrict to $S$ which pick a single extension of each $R$-tuple.}
+
+
+\subsection{Normal forms}
+
+Call a mode \emph{conjunctive} if it lacks ${\mplus}/\mnone$.
+Any mode can be rewritten into a finite join of conjunctive modes, because ${\mand}/\exists/{\mto}$ distribute over ${\mplus}/\mnone$:
 %
-\todo{Can grounding clauses also be put into disjunction-of-Horns normal form? The difficulty is elimination of existentials. See Claude's notes. Also, does $X \mto (g_1 \mplus g_2) \equiv (X \mto g_1) \mplus (X \mto g_2)$ hold?}
-
-Modes in general can be rewritten into joins of separated meets, $\bigmplus_i (s_i \mand g_i)$, where all $s_i,g_i$ are free of joins; by applying the normal form for strictness modes, we get $\bigmplus_i (\mstrict{X_i} \mand g_i)$.
-Let $C = s_i \mand g_i$ stand for these separated conjunctions.
-Then we can rewrite any mode bottom-up left to right across these equations to put it into this form:
-
-\newcommand\rewrites{\equiv}
-
 \begin{align*}
-  x &\rewrites \mstrict\emptyset \mand x
+  m \mand (n_1 \mplus n_2) &\equiv (m \mand n_1) \mplus (m \mand n_2)
   &
-  \mstrict x &\rewrites \mstrict x \mand \many
+  m \mand \mnone &\equiv \mnone
   \\
-  X \mto \bigmplus_i \bigl(s_i \mand g_i \bigr)
-  &\rewrites
-  \todocolor
-  \bigmplus_i \bigl( s_i \mand (X \mto g_i) \bigr)
+  \mex X n_1 \mplus n_2 &\equiv (\mex X n_1) \mplus (\mex X n_2)
   &
-  \mex X \bigmplus_i (s_i \mand g_i)
-  &\rewrites
-  \bigmplus_i \bigl( (\mex X s_i) \mand (\mex X g_i) \bigr)
+  \mex X \mnone &\equiv \mnone
   \\
-  \bigmplus_{i \in I} (s_i \mand g_i)
-  \mand
-  \bigmplus_{j \in J} (s_j \mand g_j)
-  &\rewrites
-  \bigmplus_{i,j \in I \times J} (s_i \mand s_j \mand g_i \mand g_j)
+  X \mto (n_1 \mplus n_2) &\equiv (X \mto n_1) \mplus (X \mto n_2)
   &
-  \bigmplus_{i \in I} C_i \mplus \bigmplus_{j \in J} C_j
-  &\rewrites
-  \bigmplus_{i \in I \uplus J} C_i
+  X \mto \mnone &\equiv \mnone
+  \quad\textit{see note\footnotemark{}}
+\end{align*}
+%
+\footnotetext{
+  This is true if $R \models \mnone \implies R = \emptyset$.
+  If we interpret $\mnone$ more loosely as ``$R$ is finite and strict in every variable'' it is false:
+  in that case $R \models x \mto \bot$ no longer implies $\pi_x R$ is finite.
+  \todo{remove this interpretation then, I guess? What was the reason for keeping the latter interpretation around? Was it to support some assertion about rewriting all modes into a certain form? Argh...}
+}%
+%% %
+%% Naturally, a strictness (resp.\ grounding) mode becomes a join of conjunctive strictness (resp.\ grounding) modes.
+%
+\noindent
+In turn, any conjunctive mode can be `separated' into a meet $s \mand g$ of (conjunctive) strictness and grounding modes:
+%
+\begin{align*}
+  x &\equiv \many \mand x
+  &
+  \mstrict x &\equiv \mstrict x \mand \many
   \\
-  \many &\rewrites \mstrict{\emptyset} \mand \many
+  \many &\equiv \many \mand \many
   &
-  \mnone &\rewrites \mnone
+  (s_1 \mand g_1) \mand (s_2 \mand g_2)
+  &\equiv
+  (s_1 \mand s_2) \mand (g_1 \mand g_2)
+  \\
+  X \mto (s \mand g)
+  &\equiv (X \mto s) \mand (X \mto g)
+  &
+  \mex X (s \mand g)
+  &\equiv
+  (\mex X s) \mand (\mex X g)
 \end{align*}
 
 \noindent
-\TODO{double-check that $X \mto (m \vee n) \equiv (X \mto m) \vee (X \mto n)$.}
-\TODO{say something about how combinatorially explosive this can be.}
+A conjunctive strictness mode is equivalent to $\mstrict{X}$ for some set of variables $X$ by eliminating conditionals and existentials.
+A conditional $X \mto s$ is simply $s$, as already noted.
+Existentials can be pushed in over joins and meets and eliminated at atoms:
+$\ex X \mstrict{x}$ is $\many$ if $x \in X$, and $\mstrict x$ otherwise.
+Thus any strictness mode can be put into the form $\bigmplus_i \mstrict{X_i}$.
+
+Similarly, conjunctive grounding modes become existentials of Horn modes, $\mex{X_i} H_i$.
+Existentials can be pulled out \todo{--- this deserves a proof sketch!}:
+%
+\begin{align*}
+  m \mand \mex X n &\equiv \mex X m \mand n
+  &&
+  \textit{where $X \cap \fv m = \emptyset$}
+  \\
+  X \mto \mex Y m &\equiv \mex Y X \mto m
+  &&
+  \textit{\todo{really? this deserves a proof sketch}}
+\end{align*}
+%
+\TODO{explain!}
+\todo{The existentials can't be eliminated in general over uncountable universes, but eliminating the existentials from $m$ does not affect entailment $m \models n$ of any existential-free $n$. See Claude's notes.}
 
 
-\paragraph{Substitution with hiding}
+
+\subsection{Substitution with hiding}
 
 We will make use of a quasi-substitution operator $\msub m X Y$ that models intersecting a relation with a function $X \to Y$ and hiding the $Y$ variables.
 We can define it like so:
@@ -634,16 +775,20 @@ From this definition, it follows that:
 \TODO{%
   We can normalize modes into a join of separate meets, $\bigmplus_i (s_i \mand g_i)$, where all $s_i, g_i$ are free from joins.
   But given that our type system fully separates strictness $P \lto Q$ from dependency $\efun g \L P$, do we ever \emph{need} to preserve these cross correlations, or can we approximate this further as $(\bigmplus_i s_i) \mand (\bigmplus_i g_i)$ without loss of precision?
-  \TODO{}\ Examine all right hand sides of ${\mentails}$ premises in our typing rules.
+  \strong{Answer:}
+  Because we keep strictness and finiteness separate, we probably don't need to preserve the cross-correlations: in every $m \mentails n$ premise in our rules, $n$ is either a strictness or grounding mode.
+  There is a proof sketch 
+  However, we would perhaps get the benefit of a more accurate substitution lemma (check Claude notes).
 }
 
 Our typing rules are parameterized by a judgment $m \mentails n$ capturing a sound but not necessarily complete approximation of mode entailment:
 $m \mentails n$ must imply $m \models n$ but not necessarily vice versa.
 %
-We suggest one choice, sufficiently strong to subsume the rules in the Finite FP paper as a special case, which is to eliminate all joins,
+We suggest one choice, sufficiently strong to subsume the rules in the Finite FP paper as a special case, which is to eliminate all joins and existentials,
 restricting to modes of the form
-$(\bigwedge_i \mstrict x_i) \wedge \bigwedge_j (Y_j \mto z_j)$.
-In other words, we can approximate any mode $m$ by a pair $(X,H)$ where $X$ is a set of variables used strictly, and $H$ is a set of finiteness dependencies $Y \mto x$.
+$\mstrict X \wedge H$.
+In other words, we approximate a mode as a set $X$ of variables used strictly and a collection $H = \bigmand_i Y_i \mto x_i$ of finiteness dependencies.
+
 \todo{A refinement of this where $X$ is a formal sum or union of sets of variables handles pattern-matching on $\with$-pairs.}
 \TODO{One can allow formal sums in either or both strictness or finiteness components.
   Entailment remains decidable, and if formal sums are allowed in both positions one a system as expressive \emph{for the purposes of our type system} as full entailment of modes (so the only approximation is in going from sets of relations to our mode ideals?).
@@ -658,6 +803,30 @@ a conjunction $s \mand g$ of a strictness mode $s$ and a grounding mode $g$ cann
 Its best and only approximation is the totally uninformative $s = g = \top$, or $X = H = \emptyset$.
 
 \TODO{What about restricting to `key-shaped annotations' for $\efun g \L A$? What effect does that have on expressivity?}
+
+\TODO{In fact there are two choices here:}
+%
+\begin{enumerate}
+\item The approximation of modes.
+\item The annotations $m$ allowed on $\mfun \L m P$.
+  \begin{enumerate}
+  \item Arbitrary modes.
+    This only makes sense if we allow pointed arguments, $\mfun \G m P$.
+    It makes $P \lto Q = \mfun {(\phyp x P)} {\mstrict x} Q$ a special case of annotated functions.
+    We don't do this because it complicates all our typing rules for minimal expressive gain.
+    \TODO{Example of complicating typing rules! Some gloss for why the expressive gain is minimal.}
+  \item Grounding modes $g$.
+  \item Existential-free grounding modes.
+    Argument for: it makes the fragment of entailment we need decidable.
+    Argument against: it can in principle produce blow-ups in annotation size.
+    Argument against against: we know of no natural example programs that want existential annotations.
+  \item Horn grounding modes (conjunctive, existential-free).
+  \item Key-shaped grounding modes.
+    This is standard in Datalog, e.g.\ the Mistral Contrastin paper.
+    It makes execution strategy particularly simple: supply some ground inputs, get all other vars grounded as a result.
+    Never need multiple ``stages'' alternating between supplying input vars, getting some output vars grounded, supplying more input vars, etc.
+  \end{enumerate}
+\end{enumerate}
 
 
 \FloatBarrier
@@ -697,9 +866,7 @@ Its best and only approximation is the totally uninformative $s = g = \top$, or 
     \infer*[right=nil]{
       \Jmode \G m
     }{
-      % the reason for m instead of \mnone is that I want mode weakening to be admissible
-      % without adding it explicitly. HEY CLAUDE: is it admissible?
-      \Je \G \nil P m
+      \Je \G \nil P \mnone
     }
 \\
     \infer*[right=$\lto$\,i]{
@@ -718,7 +885,9 @@ Its best and only approximation is the totally uninformative $s = g = \top$, or 
 
     \infer*[right=$\to$\,i]{
       \Je {\G,\L} t P m\\
-      \Jmentails {\msub m \emptyset {\dom\L}} g
+      %\Jmentails {\msub m \emptyset {\dom\G}} g
+      %% alternative
+      \Jmentails m {\dom\G \mto g}
     }{
       \Je \G
           {\fn \L t}
@@ -858,7 +1027,7 @@ given a variable $x$ and expression $e$ we define the grounding mode $x \doteq e
 \TODO{Substitution lemma?}
 
 
-\section{Destructuring $\with$-pairs using ${\mplus}$}
+\section{Destructuring \with-pairs using \mplus}
 
 The natural elimination rule for $\with$, derived from linear logic and corresponding the Finite FP paper, is:
 %
@@ -889,19 +1058,30 @@ We instead use the pattern-matching rule:
 \newcommand\desugars\longrightarrow
 
 \noindent
-One might hope that with a sufficiently precise $m \mentails n$ we could desugar/derive \rulename{$\with$\,e} from the simpler \rulename{$\with$\,e~simple}, but I do not think this is possible.
-The obvious desugaring is $(\leteq x {\pi_1\<t} \leteq y {\pi_2\<t} u)$.
-But the obvious typing rule for $(\leteq x t u)$, which requires us to use $x$ strictly in $u$, does not suffice; it makes this desugaring equivalent to using the weakening $P \with Q \lto P \ox Q$.
-Moreover, any `let' typing rule that would permit this desugaring would be non-compositional; the fact that this is well-typed depends on the behavior of $\pi_i : P_1 \with P_2 \lto P_i$ in a manner not described by its type.
+One might hope that with a sufficiently precise $m \mentails n$ we could desugar/derive \rulename{$\with$\,e} from the simpler \rulename{$\with$\,e~simple}.
+And we can, if we allow ourselves to use substitution:
+\todo{WRITE A SUBSTITUTION PRINCIPLE. SHOW THIS CORRECT WITH RESPECT TO IT.}
+%
+\[
+(\letwith x y t u) \desugars (\leteq {\name{tmp}} t \sub u {x \mapsto \pi_1\<\name{tmp}, y \mapsto \pi_2\<\name{tmp}})
+\]
+%
+However, `desugaring' let-binding into substitution is not very helpful for \todo{WHAT REASONS?}.
 
-\todo{
-  Hang on, what about using substitution in our desugaring?
-  $\letwith x y t u$ becomes $\leteq {\name{xy}} t \sub u {x \mapsto \pi_1\<\name{xy}, y \mapsto \pi_2\<\name{xy}}$.
-  Can we show this works by using a substitution lemma?
-  (This is arguably also non-compositional. But, eh, who cares?)
-}
+A local derivation, however, seems difficult.
+The obvious desugaring is
+\[
+(\letwith x y t u)
+\desugars
+(\leteq x {\pi_1\<t} \leteq y {\pi_2\<t} u)
+\]
+But the obvious typing rule for $(\leteq z t u)$ requires us to use $z$ strictly in $u$, and in this desugaring that requires both $x,y$ to be used strictly;
+it is equivalent to using the weakening $P \with Q \lto P \ox Q$.
+Moreover, any `let' typing rule that permits this desugaring would be non-compositional;
+the fact that this is well typed depends on the behavior of $\pi_i : P_1 \with P_2 \lto P_i$ in a manner not described by its type.
+\todo{there ought to be a stronger, more formal, less hand-wavey argument here.}
 
-Conversely, we can derive \rulename{$\with$\,e~simple} from \rulename{$\with$\,e} by desugaring $\pi_i\<t$ to $(\letwith {x_1} {x_2} t x_i)$:
+We can of course derive \rulename{$\with$\,e~simple} from \rulename{$\with$\,e} by desugaring $\pi_i\<t$ to $(\letwith {x_1} {x_2} t x_i)$:
 %
 \begin{mathpar}
   \infer*{
@@ -1305,6 +1485,84 @@ Or a curried function which doesn't ground its first argument $\hyp x A$?
          \hyp y B}
   }
 \end{mathpar}
+
+
+\section{Weird new stuff: finitely contractive maps}
+
+\newcommand\eJ[4]{{#1} \vdash {#2} : {#3} \mathrel{|} {#4}}
+\newcommand\ifun[3]{{#1} \to_{#2} {#3}}
+
+\[
+\begin{array}{rccll}
+  \text{types} & A,B
+  &\bnfeq&
+  \ifun \L g A
+  \\
+  \text{judgments}
+  &&& \eJ \G e A g
+\end{array}
+\]
+
+\begin{align*}
+  \den{\ifun \L g A}
+  &\defeq
+  \{ f \in \den \L \to \den A
+  :
+  \{ f(x \dots)_{x \in \L} = y \} \models y \mto g
+  \}
+  \\
+  \den{\eJ \G e A g}
+  &\defeq
+  \ifun {\den\G} g {\den A}
+\end{align*}
+
+\noindent
+Let $\L = (\param{x_1}{A_1}, \dots, \param{x_k}{A_k})$.
+Let $\Jmode \L g$.
+A function $f : \ifun \L g B$ is a function $f : \prod_{i=1}^k A_i \to B$ such that the relation $f(x_1, \dots, x_k) = y$ satisfies the degree constraint $y \mto g$.
+Concretely:
+%
+\begin{enumerate}
+\item
+  $\ifun{(\param x A)} \many B$ is the set of all functions $A \to B$.
+
+\item
+  $\ifun{(\param x A)} x B$ is the set of \emph{finitely contractive} functions $f : A \to B$ such that $f^{-1}(y)$ is finite for every $y \in B$.
+  (Equivalently, if $Y$ is a finite subset of $B$ then so is $f^{-1}(Y)$.)
+
+\item
+  Other modes let us express mixed contractivity.
+  For instance, $f : \ifun{(\param x A, \param y B)} {x} C$ says that $\{x : \ex y f(x,y) = z\}$ is finite for every $z \in C$.
+
+\item
+  We can also have dependencies among parameters.
+  For instance, if $x+y=z$, for fixed $z,y$ there is at most one $x$ (and similarly $z,x$ determine $y$); so addition $(x,y) \mapsto x + y : \ifun{(\param x \Z, \param y \Z)} g \Z$ has mode $g = x \mto y \mand y \mto x$.
+\end{enumerate}
+
+\begin{mathpar}
+  \infer*[right=var]{ \hyp x A \in \G }{ \eJ \G x A x }
+
+  \infer*[right=lam]{
+    \eJ {\G, \hyp x A} e B {g}
+    \\
+    \xxx \mentails h
+  }{
+    \eJ \G {\fn x e} {(\param x A) \to_{h} B} \xxx
+  }
+
+  \infer*[right=app]{
+    \eJ \G {e_1} {\ifun A h B} {g_1}
+    \\
+    \eJ \G {e_2} A {g_2}
+  }{
+    \eJ \G {e_1\<e_2} B {\xxx \text{something with } h}
+  }
+\end{mathpar}
+
+%% \noindent
+%% The reason we can use $X \subseteq \dom \L$ instead of a general grounding mode $g$ is that, for total functions, cross-dependencies between parameters are impossible.
+%% For instance, $f : \ifun{(\param a A, \param b B, \param c C)} {c \mto b} D$ means $\fa{c,d} \{b : \ex a f(a,b,c) = d\}$ is finite.
+%% \xxx
 
 
 \end{document}
